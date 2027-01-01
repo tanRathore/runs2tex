@@ -3,13 +3,14 @@ from __future__ import annotations
 import argparse
 import csv
 import glob
+import sys
 from pathlib import Path
 
 from . import __version__
 from .plots import plot_metric
 from .readers import load
 from .render import latex, markdown
-from .run import Group
+from .run import EmptyRunError, Group
 from .summary import config_diff, default_select, score_metrics, shared_config, summarize
 
 SHARED_KEYS = ("model", "data", "epochs", "imgsz", "batch", "optimizer")
@@ -20,7 +21,16 @@ def parse_spec(spec: str) -> list[Group]:
     folders = sorted(Path(p) for p in glob.glob(pattern) if Path(p).is_dir())
     if not folders:
         raise SystemExit(f"no run folders match {pattern}")
-    runs = [load(folder) for folder in folders]
+    runs = []
+    empty = []
+    for folder in folders:
+        try:
+            runs.append(load(folder))
+        except EmptyRunError as error:
+            empty.append(str(error))
+            print(f"warning: skipping empty run: {error}", file=sys.stderr)
+    if not runs:
+        raise SystemExit("no usable runs: every matched run is empty:\n" + "\n".join(empty))
     if label:
         return [Group(label, runs)]
     return [Group(run.name, [run]) for run in runs]

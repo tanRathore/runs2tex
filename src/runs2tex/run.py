@@ -4,6 +4,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 
+class EmptyRunError(ValueError):
+    """A run folder whose results file has no data rows (e.g. it crashed early)."""
+
+
 @dataclass
 class Run:
     name: str

@@ -55,6 +55,24 @@ def test_report_writes_everything(make_run, tmp_path, capsys):
     assert "5 figures" in capsys.readouterr().out
 
 
+def test_report_skips_a_header_only_run_with_a_warning(make_run, tmp_path, capsys):
+    make_run("base_seed0", [0.5, 0.7], [0.5, 0.5], [0.3, 0.6], [0.1, 0.4])
+    make_run("base_seed1", [], [], [], [])
+    out = tmp_path / "out"
+    main(["report", f"base={tmp_path}/base_seed*", "--out", str(out)])
+    captured = capsys.readouterr()
+    assert "warning: skipping empty run" in captured.err
+    assert "base_seed1" in captured.err
+    assert "| base | 1 |" in (out / "report.md").read_text()
+
+
+def test_report_exits_clearly_when_every_run_is_header_only(make_run, tmp_path, capsys):
+    make_run("crashed", [], [], [], [])
+    with pytest.raises(SystemExit, match="every matched run is empty"):
+        main(["report", f"{tmp_path}/crashed", "--out", str(tmp_path / "out")])
+    assert "crashed" in capsys.readouterr().err
+
+
 def test_report_rejects_missing_runs_and_metrics(make_run, tmp_path):
     with pytest.raises(SystemExit, match="no run folders match"):
         main(["report", f"{tmp_path}/nothing*"])

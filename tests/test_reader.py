@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from runs2tex import load
+from runs2tex import EmptyRunError, load
 from runs2tex.readers.ultralytics import metric_name
 
 
@@ -39,6 +39,12 @@ def test_bad_values_become_nan(make_run):
     text = (folder / "results.csv").read_text().replace("0.3", "oops")
     (folder / "results.csv").write_text(text)
     assert math.isnan(load(folder).history["box/mAP50"][0])
+
+
+def test_header_only_results_file_is_a_clear_error(make_run):
+    folder = make_run("crashed", [], [], [], [])
+    with pytest.raises(EmptyRunError, match="crashed.*results.csv has no data rows"):
+        load(folder)
 
 
 def test_unknown_folder_is_rejected(tmp_path):
