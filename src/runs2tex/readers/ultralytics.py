@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from ..run import Run
+from ..run import EmptyRunError, Run
 
 HEADS = {"B": "box", "M": "mask", "P": "pose"}
 METRIC = re.compile(r"metrics/([\w.\-]+?)(?:\((\w)\))?")
@@ -51,12 +51,19 @@ def with_f1(history: dict[str, list[float]]) -> dict[str, list[float]]:
 
 def read(path: Path, name: str) -> Run:
     history: dict[str, list[float]] = {}
+    rows = 0
     with open(path / "results.csv", newline="") as f:
         for row in csv.DictReader(f):
+            rows += 1
             for column, value in row.items():
                 key = metric_name(column or "")
                 if key is not None:
                     history.setdefault(key, []).append(to_float(value))
+    if rows == 0:
+        raise EmptyRunError(
+            f"{path}: results.csv has no data rows, so the run recorded no epochs "
+            "(it may have crashed before the first epoch)"
+        )
     args = path / "args.yaml"
     config = yaml.safe_load(args.read_text()) if args.is_file() else None
     return Run(name=name, path=path, config=config or {}, history=with_f1(history))
