@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+
+\usepackage{booktabs}
+
+\usepackage{graphicx}
+
+\usepackage{float}
+
+\title{Learning rate and backbone freezing on African Wildlife}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Objective}
+
+\section{Experimental Setup}
+
+Settings shared by every run: model = yolo26n.pt, data = african-wildlife.yaml, epochs = 10, imgsz = 224, batch = 16, optimizer = AdamW.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llll}
+\toprule
+Setting & baseline & low\_lr & frozen\_backbone \\
+\midrule
+freeze & None & None & 10 \\
+lr0 & 0.002 & 0.0004 & 0.002 \\
+\bottomrule
+\end{tabular}
+\caption{Settings that differ between runs.}
+\end{table}
+
+\section{Results}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrrrrr}
+\toprule
+Run & $n$ & box/precision & box/recall & box/F1 & box/mAP50 & box/mAP50-95 \\
+\midrule
+baseline & 3 & \textbf{0.819} $\pm$ 0.004 & 0.135 $\pm$ 0.011 & 0.231 $\pm$ 0.015 & 0.097 $\pm$ 0.025 & 0.056 $\pm$ 0.015 \\
+low\_lr & 3 & 0.722 $\pm$ 0.131 & 0.119 $\pm$ 0.045 & 0.200 $\pm$ 0.068 & 0.116 $\pm$ 0.020 & 0.070 $\pm$ 0.014 \\
+frozen\_backbone & 3 & 0.624 $\pm$ 0.261 & \textbf{0.256} $\pm$ 0.184 & \textbf{0.295} $\pm$ 0.093 & \textbf{0.140} $\pm$ 0.069 & \textbf{0.073} $\pm$ 0.027 \\
+\bottomrule
+\end{tabular}
+\caption{Metrics at each run's best epoch, selected by box/mAP50-95. Values are mean and standard deviation over the runs in a group.}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/box_precision.pdf}
+\caption{box/precision per epoch.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/box_recall.pdf}
+\caption{box/recall per epoch.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/box_F1.pdf}
+\caption{box/F1 per epoch.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/box_mAP50.pdf}
+\caption{box/mAP50 per epoch.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/box_mAP50-95.pdf}
+\caption{box/mAP50-95 per epoch.}
+\end{figure}
+
+\section{Discussion}
+
+\section{Conclusion}
+
+\end{document}
