@@ -21,8 +21,8 @@ def plot_metric(groups: list[Group], metric: str, out_dir: Path, formats=("pdf",
         epochs = range(1, len(means) + 1)
         (line,) = ax.plot(epochs, means, linewidth=1.6, label=group.label)
         if len(group.runs) > 1:
-            lower = [m - s for m, s in zip(means, spreads)]
-            upper = [m + s for m, s in zip(means, spreads)]
+            lower = [m - s for m, s in zip(means, spreads, strict=True)]
+            upper = [m + s for m, s in zip(means, spreads, strict=True)]
             ax.fill_between(epochs, lower, upper, color=line.get_color(), alpha=0.18, linewidth=0)
         lowest, highest = min(lowest, *means), max(highest, *means)
     if lowest >= 0.0 and highest <= 1.0:

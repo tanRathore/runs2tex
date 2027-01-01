@@ -44,7 +44,8 @@ def with_f1(history: dict[str, list[float]]) -> dict[str, list[float]]:
         if precision is None:
             continue
         out[key[: -len("recall")] + "F1"] = [
-            2 * p * r / (p + r) if p + r > 0 else 0.0 for p, r in zip(precision, values)
+            2 * p * r / (p + r) if p + r > 0 else 0.0
+            for p, r in zip(precision, values, strict=True)
         ]
     return out
 
