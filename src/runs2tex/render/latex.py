@@ -38,7 +38,7 @@ def metrics_table(labels, sizes, summaries, metrics, digits=3) -> str:
         " & ".join(["Run", "$n$", *(escape(m) for m in metrics)]) + r" \\",
         r"\midrule",
     ]
-    for label, size, summary in zip(labels, sizes, summaries):
+    for label, size, summary in zip(labels, sizes, summaries, strict=True):
         cells = [
             cell(summary[m], compare and summary[m][0] == best[m], grouped, digits) for m in metrics
         ]

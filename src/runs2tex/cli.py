@@ -40,7 +40,7 @@ def write_csv(path: Path, labels, sizes, summaries, metrics) -> None:
     with open(path, "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["run", "n", *(f"{m} {part}" for m in metrics for part in ("mean", "std"))])
-        for label, size, summary in zip(labels, sizes, summaries):
+        for label, size, summary in zip(labels, sizes, summaries, strict=True):
             writer.writerow([label, size, *(value for m in metrics for value in summary[m])])
 
 

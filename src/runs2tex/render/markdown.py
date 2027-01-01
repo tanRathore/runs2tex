@@ -24,7 +24,7 @@ def metrics_table(labels, sizes, summaries, metrics, digits=3) -> str:
     rows = [
         [label, str(size)]
         + [cell(summary[m], compare and summary[m][0] == best[m], grouped, digits) for m in metrics]
-        for label, size, summary in zip(labels, sizes, summaries)
+        for label, size, summary in zip(labels, sizes, summaries, strict=True)
     ]
     return table(["Run", "n", *metrics], rows)
 

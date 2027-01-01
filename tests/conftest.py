@@ -22,7 +22,7 @@ def make_run(tmp_path):
                     "lr/pg0",
                 ]
             )
-            for epoch, row in enumerate(zip(precision, recall, map50, map5095), 1):
+            for epoch, row in enumerate(zip(precision, recall, map50, map5095, strict=True), 1):
                 writer.writerow([epoch, 1.0 / epoch, *row, 0.01])
         (folder / "args.yaml").write_text(yaml.safe_dump({"model": "yolo26n.pt", **config}))
         return folder
