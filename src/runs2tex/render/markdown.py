@@ -1,0 +1,46 @@
+from __future__ import annotations
+
+
+def cell(value: tuple[float, float], best: bool, grouped: bool, digits: int) -> str:
+    mean, spread = value
+    text = f"{mean:.{digits}f}"
+    if best:
+        text = f"**{text}**"
+    if grouped:
+        text += f" ± {spread:.{digits}f}"
+    return text
+
+
+def table(header: list[str], rows: list[list[str]]) -> str:
+    lines = ["| " + " | ".join(header) + " |", "|" + "|".join(" --- " for _ in header) + "|"]
+    lines += ["| " + " | ".join(row) + " |" for row in rows]
+    return "\n".join(lines)
+
+
+def metrics_table(labels, sizes, summaries, metrics, digits=3) -> str:
+    grouped = any(size > 1 for size in sizes)
+    compare = len(summaries) > 1
+    best = {m: max(summary[m][0] for summary in summaries) for m in metrics}
+    rows = [
+        [label, str(size)]
+        + [cell(summary[m], compare and summary[m][0] == best[m], grouped, digits) for m in metrics]
+        for label, size, summary in zip(labels, sizes, summaries)
+    ]
+    return table(["Run", "n", *metrics], rows)
+
+
+def document(title, select, labels, sizes, summaries, metrics, diff, shared, figures) -> str:
+    parts = [f"# {title}", "## Objective", "## Experimental Setup"]
+    if shared:
+        settings = ", ".join(f"`{key}={value}`" for key, value in shared.items())
+        parts.append(f"Settings shared by every run: {settings}.")
+    if diff:
+        rows = [[f"`{key}`", *(str(v) for v in values)] for key, values in diff.items()]
+        parts.append(table(["Setting", *labels], rows))
+    note = f"Metrics at each run's best epoch, selected by `{select}`."
+    if any(size > 1 for size in sizes):
+        note += " Values are mean ± standard deviation over the runs in a group."
+    parts += ["## Results", note, metrics_table(labels, sizes, summaries, metrics)]
+    parts += [f"![{metric}](figures/{stem}.png)" for metric, stem in figures]
+    parts += ["## Discussion", "## Conclusion"]
+    return "\n\n".join(parts) + "\n"
