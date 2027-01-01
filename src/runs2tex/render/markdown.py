@@ -29,7 +29,9 @@ def metrics_table(labels, sizes, summaries, metrics, digits=3) -> str:
     return table(["Run", "n", *metrics], rows)
 
 
-def document(title, select, labels, sizes, summaries, metrics, diff, shared, figures) -> str:
+def document(
+    title, select, labels, sizes, summaries, metrics, diff, shared, figures, notes=()
+) -> str:
     parts = [f"# {title}", "## Objective", "## Experimental Setup"]
     if shared:
         settings = ", ".join(f"`{key}={value}`" for key, value in shared.items())
@@ -37,6 +39,8 @@ def document(title, select, labels, sizes, summaries, metrics, diff, shared, fig
     if diff:
         rows = [[f"`{key}`", *(str(v) for v in values)] for key, values in diff.items()]
         parts.append(table(["Setting", *labels], rows))
+    for note in notes:
+        parts.append("Note: " + note)
     note = f"Metrics at each run's best epoch, selected by `{select}`."
     if any(size > 1 for size in sizes):
         note += " Values are mean ± standard deviation over the runs in a group."

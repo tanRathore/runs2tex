@@ -11,7 +11,14 @@ from .plots import plot_metric
 from .readers import load
 from .render import latex, markdown
 from .run import EmptyRunError, Group
-from .summary import config_diff, default_select, score_metrics, shared_config, summarize
+from .summary import (
+    config_diff,
+    default_select,
+    group_warnings,
+    score_metrics,
+    shared_config,
+    summarize,
+)
 
 SHARED_KEYS = ("model", "data", "epochs", "imgsz", "batch", "optimizer")
 
@@ -57,6 +64,9 @@ def report(args) -> None:
     summaries = [summarize(group, select, metrics) for group in groups]
     out = Path(args.out)
     figures = [(metric, plot_metric(groups, metric, out / "figures")) for metric in metrics]
+    notes = group_warnings(groups)
+    for note in notes:
+        print(f"warning: {note}", file=sys.stderr)
     content = (
         args.title,
         select,
@@ -67,6 +77,7 @@ def report(args) -> None:
         config_diff(groups),
         shared_config(groups, SHARED_KEYS),
         figures,
+        notes,
     )
     (out / "report.tex").write_text(latex.document(*content))
     (out / "report.md").write_text(markdown.document(*content))

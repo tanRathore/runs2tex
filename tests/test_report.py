@@ -79,3 +79,28 @@ def test_report_rejects_missing_runs_and_metrics(make_run, tmp_path):
     make_run("a", [0.5], [0.5], [0.3], [0.1])
     with pytest.raises(SystemExit, match="not a metric every run has"):
         main(["report", f"{tmp_path}/a", "--out", str(tmp_path / "o"), "--select", "mask/mAP50"])
+
+
+def test_mixed_settings_within_group(make_run, tmp_path, capsys):
+    for seed, batch in enumerate((8, 16, 8)):
+        make_run(f"run{seed}", [0.5], [0.5], [0.3], [0.1], batch=batch, seed=seed)
+    out = tmp_path / "out"
+    main(["report", f"base={tmp_path}/run*", "--out", str(out)])
+    warning = capsys.readouterr().err
+    assert warning.count("Group base has mixed batch values: 8, 16.") == 1
+    assert "mixed seed" not in warning
+    for name in ("report.md", "report.tex"):
+        text = (out / name).read_text()
+        assert "Note: Group base has mixed batch values: 8, 16." in text
+        assert "batch=" not in text and "batch =" not in text
+
+
+def test_missing_setting_in_report(make_run, tmp_path):
+    make_run("run1", [0.5], [0.5], [0.3], [0.1], batch=8)
+    make_run("run2", [0.5], [0.5], [0.3], [0.1])
+    out = tmp_path / "out"
+    main(["report", f"base={tmp_path}/run*", "--out", str(out)])
+    for name in ("report.md", "report.tex"):
+        text = (out / name).read_text()
+        assert "mixed batch values: 8, not set." in text
+        assert "<missing>" not in text

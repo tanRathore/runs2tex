@@ -69,10 +69,25 @@ def config_diff(groups: list[Group]) -> dict[str, list]:
 
 
 def shared_config(groups: list[Group], keys: tuple[str, ...]) -> dict[str, object]:
-    configs = [group.runs[0].config for group in groups]
+    configs = [run.config for group in groups for run in group.runs]
     shared = {}
     for key in keys:
         values = [config.get(key) for config in configs]
         if values[0] is not None and all(value == values[0] for value in values):
             shared[key] = values[0]
     return shared
+
+
+def group_warnings(groups: list[Group]) -> list[str]:
+    notes = []
+    for group in groups:
+        configs = [run.config for run in group.runs]
+        for key in sorted(set().union(*configs) - IGNORED_KEYS):
+            values = []
+            for config in configs:
+                value = repr(config[key]) if key in config else "not set"
+                if value not in values:
+                    values.append(value)
+            if len(values) > 1:
+                notes.append(f"Group {group.label} has mixed {key} values: {', '.join(values)}.")
+    return notes
