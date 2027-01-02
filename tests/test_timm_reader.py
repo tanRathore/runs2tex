@@ -46,12 +46,12 @@ def test_missing_optional_metrics_and_args_are_supported(tmp_path):
     assert run.history == {"train/loss": [1.0], "val/loss": [0.5]}
 
 
-def test_missing_summary_csv_has_clear_error(tmp_path):
+def test_args_yaml_alone_does_not_match_a_run(tmp_path):
     folder = tmp_path / "timm-run"
     folder.mkdir()
     (folder / "args.yaml").write_text("model: resnet50\n")
 
-    with pytest.raises(FileNotFoundError, match="required timm file summary.csv is missing"):
+    with pytest.raises(ValueError, match="is not a run folder that any reader understands"):
         load(folder)
 
 

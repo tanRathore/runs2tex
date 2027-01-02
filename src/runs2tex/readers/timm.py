@@ -16,9 +16,7 @@ METRICS = {
 
 
 def matches(path: Path) -> bool:
-    # Either file is enough to identify a likely timm run, so read() can give a
-    # useful missing-file error when the other required output is absent.
-    return (path / "summary.csv").exists() or (path / "args.yaml").exists()
+    return (path / "summary.csv").is_file()
 
 
 def to_float(value: str | None) -> float:
