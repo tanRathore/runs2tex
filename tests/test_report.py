@@ -129,3 +129,24 @@ def test_missing_setting_in_report(make_run, tmp_path):
         text = (out / name).read_text()
         assert "mixed batch values: 8, not set." in text
         assert "<missing>" not in text
+
+
+def test_identical_settings_note(make_run, tmp_path):
+    make_run("run1", [0.5], [0.5], [0.3], [0.1], batch=8, mosaic=1.0)
+    make_run("run2", [0.6], [0.6], [0.4], [0.2], batch=8, mosaic=1.0)
+    out = tmp_path / "out"
+    main(["report", f"{tmp_path}/run1", f"{tmp_path}/run2", "--out", str(out)])
+    md = (out / "report.md").read_text()
+    tex = (out / "report.tex").read_text()
+    assert "Settings shared by every run: `model=yolo26n.pt`, `batch=8`." in md
+    assert "Settings shared by every run: model = yolo26n.pt, batch = 8." in tex
+    for text in (md, tex):
+        assert "No recorded settings differ between the compared runs." in text
+
+
+def test_single_run_omits_identical_settings_note(make_run, tmp_path):
+    make_run("only", [0.5], [0.5], [0.3], [0.1], batch=8)
+    out = tmp_path / "out"
+    main(["report", f"{tmp_path}/only", "--out", str(out)])
+    for name in ("report.md", "report.tex"):
+        assert "No recorded settings differ" not in (out / name).read_text()

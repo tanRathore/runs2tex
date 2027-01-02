@@ -105,6 +105,8 @@ def document(
         parts.append(f"Settings shared by every run: {setup}.")
     if diff:
         parts.append(float_table(config_table(labels, diff), "Settings that differ between runs."))
+    elif len(labels) > 1:
+        parts.append("No recorded settings differ between the compared runs.")
     for note in notes:
         parts.append("Note: " + escape(note))
     caption = f"Metrics at each run's best epoch, selected by {select}."
