@@ -48,6 +48,8 @@ def document(
     if diff:
         rows = [[f"`{key}`", *(str(v) for v in values)] for key, values in diff.items()]
         parts.append(table(["Setting", *labels], rows))
+    elif len(labels) > 1:
+        parts.append("No recorded settings differ between the compared runs.")
     for note in notes:
         parts.append("Note: " + note)
     note = f"Metrics at each run's best epoch, selected by `{select}`."
