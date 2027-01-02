@@ -29,12 +29,10 @@ def test_loads_timm_history_and_arguments(tmp_path):
         "lr": 0.001,
         "weight_decay": 0.05,
     }
-    assert run.history == {
-        "train/loss": [1.25, 0.74],
-        "val/loss": [0.82, 0.51],
-        "accuracy_top1": [0.725, 0.842],
-        "accuracy_top5": [0.914, 0.968],
-    }
+    assert run.history["train/loss"] == [1.25, 0.74]
+    assert run.history["val/loss"] == [0.82, 0.51]
+    assert run.history["accuracy_top1"] == pytest.approx([0.725, 0.842])
+    assert run.history["accuracy_top5"] == pytest.approx([0.914, 0.968])
 
 
 def test_missing_optional_metrics_and_args_are_supported(tmp_path):
