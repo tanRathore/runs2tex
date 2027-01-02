@@ -66,6 +66,7 @@ Supported run folders:
 
 - Ultralytics YOLO runs (`results.csv` and `args.yaml`), for detection, segmentation, pose and classification.
 - timm training runs (`summary.csv` and optionally `args.yaml`), with training/evaluation loss and top-1/top-5 evaluation accuracy when those columns are present.
+- Hugging Face `Trainer` output folders (`trainer_state.json` in the folder or in its `checkpoint-*` folders).
 
 A timm run folder can be passed to the same command as an Ultralytics run:
 
@@ -75,7 +76,15 @@ runs2tex report runs/timm/resnet50 --out report
 
 timm's `summary.csv` commonly contains `epoch`, `train_loss`, `eval_loss`, `eval_top1`, `eval_top5` and `lr`. runs2tex exports the tracked columns as `train/loss`, `val/loss`, `accuracy_top1` and `accuracy_top5`; accuracy values are converted from percentages to a 0–1 scale. Training arguments from `args.yaml` are included in the run configuration.
 
-Support for other trainers is added through small reader modules. Lightning, Hugging Face Trainer, MMDetection and Detectron2 have open issues, and they are good places to start contributing.
+For a Hugging Face run, pass the `output_dir` given to `TrainingArguments`:
+
+```bash
+runs2tex report runs/bert_lr2e-5 runs/bert_lr5e-5 --select accuracy --out report
+```
+
+runs2tex reads the state that got furthest, normally the latest checkpoint. Each epoch gets the mean of its logged training losses (`train/loss`) and its last evaluation: `eval_loss` becomes `val/loss`, and a score such as `eval_accuracy` becomes `accuracy`. Common settings (learning rate, batch size, optimizer, epochs, seed and similar) come from `training_args.bin`, which is read without importing `torch` or `transformers` and without running any code stored in it. The best epoch is the one with the highest `--select` value, so choose a score where higher is better.
+
+Support for other trainers is added through small reader modules. Lightning, MMDetection and Detectron2 have open issues, and they are good places to start contributing.
 
 ## How the numbers are made
 

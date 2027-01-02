@@ -3,9 +3,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..run import Run
-from . import timm, ultralytics
+from . import huggingface, timm, ultralytics
 
-READERS = [ultralytics, timm]
+READERS = [ultralytics, timm, huggingface]
 
 
 def load(path: str | Path, name: str | None = None) -> Run:
