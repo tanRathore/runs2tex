@@ -84,7 +84,9 @@ def figure(stem: str, caption: str) -> str:
     )
 
 
-def document(title, select, labels, sizes, summaries, metrics, diff, shared, figures) -> str:
+def document(
+    title, select, labels, sizes, summaries, metrics, diff, shared, figures, notes=()
+) -> str:
     setup = ", ".join(f"{escape(key)} = {escape(value)}" for key, value in shared.items())
     parts = [
         r"\documentclass[11pt]{article}",
@@ -103,6 +105,8 @@ def document(title, select, labels, sizes, summaries, metrics, diff, shared, fig
         parts.append(f"Settings shared by every run: {setup}.")
     if diff:
         parts.append(float_table(config_table(labels, diff), "Settings that differ between runs."))
+    for note in notes:
+        parts.append("Note: " + escape(note))
     caption = f"Metrics at each run's best epoch, selected by {select}."
     if any(size > 1 for size in sizes):
         caption += " Values are mean and standard deviation over the runs in a group."
