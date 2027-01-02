@@ -11,9 +11,18 @@ def cell(value: tuple[float, float], best: bool, grouped: bool, digits: int) -> 
     return text
 
 
+def escape(text) -> str:
+    return (
+        str(text).replace("\r\n", "\n").replace("\r", "\n").replace("|", r"\|").replace("\n", " ")
+    )
+
+
 def table(header: list[str], rows: list[list[str]]) -> str:
-    lines = ["| " + " | ".join(header) + " |", "|" + "|".join(" --- " for _ in header) + "|"]
-    lines += ["| " + " | ".join(row) + " |" for row in rows]
+    lines = [
+        "| " + " | ".join(escape(h) for h in header) + " |",
+        "|" + "|".join(" --- " for _ in header) + "|",
+    ]
+    lines += ["| " + " | ".join(escape(c) for c in row) + " |" for row in rows]
     return "\n".join(lines)
 
 
