@@ -10,6 +10,31 @@ def test_latex_escape():
     assert latex.escape("lr_0 & 50%") == r"lr\_0 \& 50\%"
 
 
+def test_markdown_escape():
+    assert markdown.escape("a|b") == r"a\|b"
+    assert markdown.escape("line1\nline2\r\nline3") == "line1 line2 line3"
+    assert markdown.escape("a|b\nc|d") == r"a\|b c\|d"
+
+
+def test_markdown_table_escapes_labels_and_settings():
+    summaries = [{"box/mAP50": (0.5, 0.0)}]
+    md = markdown.metrics_table(["a|b\nc"], [1], summaries, ["box/mAP50"])
+    assert r"| a\|b c | 1 | 0.500 |" in md
+    doc = markdown.document(
+        "Title",
+        "box/mAP50",
+        ["a|b"],
+        [1],
+        summaries,
+        ["box/mAP50"],
+        {"note": ["x|y\nz"]},
+        {},
+        [],
+    )
+    assert r"| Setting | a\|b |" in doc
+    assert r"| `note` | x\|y z |" in doc
+
+
 def test_tables_bold_the_best_value():
     summaries = [{"box/mAP50": (0.5, 0.1)}, {"box/mAP50": (0.7, 0.0)}]
     tex = latex.metrics_table(["a", "b"], [2, 1], summaries, ["box/mAP50"])
