@@ -62,9 +62,20 @@ The same content goes into `report.tex` with booktabs tables and PDF figures. Se
 
 ## Which run folders work
 
-Right now: Ultralytics YOLO runs (`results.csv` and `args.yaml`), for detection, segmentation, pose and classification.
+Supported run folders:
 
-Support for other trainers is added through small reader modules. Lightning, Hugging Face Trainer, MMDetection, Detectron2 and timm all have open issues, and they are good places to start contributing.
+- Ultralytics YOLO runs (`results.csv` and `args.yaml`), for detection, segmentation, pose and classification.
+- timm training runs (`summary.csv` and optionally `args.yaml`), with training/evaluation loss and top-1/top-5 evaluation accuracy when those columns are present.
+
+A timm run folder can be passed to the same command as an Ultralytics run:
+
+```bash
+runs2tex report runs/timm/resnet50 --out report
+```
+
+timm's `summary.csv` commonly contains `epoch`, `train_loss`, `eval_loss`, `eval_top1`, `eval_top5` and `lr`. runs2tex exports the tracked columns as `train/loss`, `val/loss`, `accuracy_top1` and `accuracy_top5`; accuracy values are converted from percentages to a 0–1 scale. Training arguments from `args.yaml` are included in the run configuration.
+
+Support for other trainers is added through small reader modules. Lightning, Hugging Face Trainer, MMDetection and Detectron2 have open issues, and they are good places to start contributing.
 
 ## How the numbers are made
 
